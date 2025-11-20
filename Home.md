@@ -1,5 +1,7 @@
 Timberella targets Paper 1.21.x and Java 21+. Follow the steps below for a clean rollout.
 
+[[https://github.com/hrobasti/timberella-plugin/blob/main/img/timber_01.gif|alt=demonstration]]
+
 ## Prerequisites
 - Paper (or compatible fork) already running on Java 21
 - Sufficient permissions to upload plugins and restart/reload the server
