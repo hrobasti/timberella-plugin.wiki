@@ -1,4 +1,4 @@
-All settings live in `plugins/Timberella/config.yml`. The plugin merges missing defaults automatically, so you can focus on values that matter to your server.
+All settings are stored in `plugins/Timberella/config.yml`. The plugin merges missing defaults automatically, so you can focus on values that matter to your server.
 
 ## Module Toggles
 | Key | Default | Description |
@@ -35,13 +35,17 @@ tools:
 ## Leaves Decay
 ```
 leaves_decay:
-  decay_radius: 5
-  batch_interval_ticks: 2
-  batch_size: 20
+  decay_radius: 5        # min 0
+  batch_interval_ticks: 2  # min 1 tick
+  batch_size: 20          # min 1
+  max_distance: 4         # min 1
 ```
 - Flood-fill begins immediately after felling. The radius defines the initial seed volume; from there, adjacent leaves are explored (diagonal behavior matches the log search option).
 - Every leaf removal fires a `BlockBreakEvent`, so protection plugins remain effective.
 - Leaf decay respects only this module toggle; permission-less players still trigger cleanup as long as their block break qualifies.
+- Regardless of radius, each branch of the flood-fill stops once it ventures more than `leaves_decay.max_distance` blocks away (3D distance, default 4, minimum 1) from the originating log block, keeping even tightly packed trees of the same species intact.
+- Values lower than the stated minimums are automatically clamped to keep the scheduler stable.
+- Use `decay_radius` to decide how aggressively the algorithm explores neighboring leaves, and `max_distance` to set the non-negotiable safety bubble that protects adjacent trees, even if the radius is higher.
 
 ### Leaf Mappings (`leaf_mappings.yml`)
 Timberella only decays leaves that match the species of the felled logs. The mapping lives in `plugins/Timberella/leaf_mappings.yml` and is auto-copied from the JAR on first startup. Example:
