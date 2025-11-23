@@ -1,32 +1,32 @@
-Timberella targets Paper 1.21.x and Java 21+. Follow the steps below for a clean rollout.
+# Getting Started 🌱
 
-[[https://github.com/hrobasti/timberella-plugin/blob/main/img/timber_01.gif|alt=demonstration]]
+Timberella targets Paper 1.21.x and Java 21+. This page keeps the first install silky smooth and highlights the knobs you should tweak right away.
 
-## Prerequisites
-- Paper (or compatible fork) already running on Java 21
-- Sufficient permissions to upload plugins and restart/reload the server
-- Optional: RCON/console access for troubleshooting
+## ✅ Prerequisites
+- Paper or a compatible fork that already runs on **Java 21**
+- Access to upload plugins + restart/reload the server
+- (Optional) RCON/console access for quick troubleshooting
 
-## Installation Steps
-1. **Deploy** – Copy the latest Timberella release JAR into your server's `plugins/` directory.
-2. **Boot** – Start the server once; Timberella will generate `config.yml`, `lang/en_US.yml`, and `lang/de_DE.yml`.
-3. **Initial Tuning**
-   - Open `plugins/Timberella/config.yml`.
-   - Enable/disable modules (`enable_timber`, `enable_leaves_decay`, `enable_replant`) according to your policy.
-   - Adjust `tools.allowed_axes`, durability limits, and `max_blocks` to suit your gameplay balance.
-4. **Reload** – Use `/timberella reload` (requires `timberella.admin`) or restart the server to apply changes.
+## 🚀 Installation Flow
+1. **Deploy** – Drop the latest Timberella JAR into `plugins/`.
+2. **Boot once** – The plugin creates `config.yml`, `lang/en_US.yml`, `lang/de_DE.yml`, and `leaf_mappings.yml`.
+3. **Tune essentials** – Open `plugins/Timberella/config.yml` and review:
+   - Module switches: `enable_timber`, `enable_leaves_decay`, `enable_replant`
+   - Tool limits: `tools.allowed_axes`, `min_remaining_durability`
+   - Safety limits: `max_blocks`, `species_limits.*`
+4. **Apply** – Run `/timberella reload` (needs `timberella.admin`) or restart the server.
 
-## Recommended First Changes
-- Set `tools.min_remaining_durability` to match your server's economy (default 10).
-- Decide whether replanting should be mandatory by leaving `enable_replant` true or false.
-- If players mostly build custom trees, reduce `max_blocks` to avoid large accidental fells.
+## 🎚️ First Tweaks to Consider
+- **Durability economy** – Align `tools.min_remaining_durability` with your repair costs (default 10).
+- **Mandatory replanting** – Keep `enable_replant` true for greener servers or switch it off for sandbox worlds.
+- **Creative-heavy servers** – Lower `max_blocks` so mega builds are never flattened by accident.
 
-## Updating
-1. Download the new JAR.
-2. Replace the old file in `plugins/`.
-3. Restart. The config watcher automatically merges new default keys without overwriting existing values.
+## 🔁 Updating
+1. Replace the old JAR with the new release.
+2. Restart server.
+3. Timberella merges any missing defaults automatically, leaving your custom values intact.
 
-## Troubleshooting Checklist
-- Use `/timberella version` to confirm the plugin loaded.
-- Ensure players have `timberella.use` to trigger tree felling.
-- When nothing happens: verify the axe is in `tools.allowed_axes` and the log type is enabled within `categories.*`.
+## 🧰 Quick Troubleshooting
+- `/timberella version` confirms the plugin loaded correctly.
+- Players need `timberella.use` plus an allowed axe/material to trigger felling.
+- If nothing happens, double-check that the log type stays enabled under `categories.*` and that the player has not opted out via `/timberella toggle`.
