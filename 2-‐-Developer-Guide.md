@@ -9,20 +9,22 @@ plugins/timberella-plugin/
 ├─ gradle/libs.versions.toml # Version catalog, a synced copy of the workspace root's catalog
 ├─ version.properties        # Plugin version
 ├─ config/                   # Spotless (Eclipse JDT) formatter settings
+├─ .githooks/pre-commit      # Line-ending and format check of staged files
 ├─ src/main/java/...         # Plugin source (package net.kroet.timberella)
 ├─ src/main/resources/       # Config, locales, leaf mappings, bundled license texts, legacy/ upgrade baselines
 ├─ src/test/java/...         # Unit tests
 ├─ LICENSE                   # MIT license text, copied into the jar
-└─ THIRD_PARTY_LICENSES.md
+└─ THIRD_PARTY_NOTICES.md
 ```
 
-Library and Paper versions come from `gradle/libs.versions.toml`, which Gradle loads automatically. It is a copy of the workspace root's catalog, kept in sync by `sync-gradle-wrapper.ps1`. Make your own version bumps in the root catalog, then run `sync-gradle-wrapper.ps1`. A value changed only in a repo's copy, such as a merged Dependabot PR, is taken into the root catalog and passed on to the other repos by the next run. If repos disagree on a value, the root changed it differently, or a repo added or removed an entry, the script copies nothing and lists those entries (`-Force` overwrites the repo copies). Adventure and Gson are not in the catalog: they come in through `paper-api`, which fixes their versions. How TurtleLib is resolved is explained in §5.
+Library and Paper versions come from `gradle/libs.versions.toml`, which Gradle loads automatically. It is a copy of the workspace root's catalog, kept in sync by `Sync-GradleWrapper.ps1`. Make your own version bumps in the root catalog, then run `Sync-GradleWrapper.ps1`. A value changed only in a repo's copy, such as a merged Dependabot PR, is taken into the root catalog and passed on to the other repos by the next run. If repos disagree on a value, the root changed it differently, or a repo added or removed an entry, the script copies nothing and lists those entries (`-Force` overwrites the repo copies). Adventure and Gson are not in the catalog: they come in through `paper-api`, which fixes their versions. How TurtleLib is resolved is explained in §5.
 
 ## 2. Tooling & Requirements
 
 - **Java 25** (Temurin or equivalent). Configure `JAVA_HOME` accordingly.
 - **Gradle Wrapper** (Gradle 9.8.0; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is on (`gradle.properties`), so a repeated build skips the configuration phase; build-script code that runs at execution time must not reach back into `project` or `layout`.
 - **Git** for version control.
+- **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 - IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
 - Compiles against Paper API `26.3.build.49-alpha` (pinned in the version catalog); `paper-plugin.yml` declares `api-version: "26.3"`. On every Paper build update, check the Paper internals listed under Coding Guidelines (§6).
 
@@ -50,13 +52,13 @@ Release checklist:
 
 1. Update the changelog and `version.properties`.
 2. Archive older jars from `dist/` first (e.g. into `dist-archive/`), since the build wipes it; then run `./gradlew clean build` and make sure all tests pass.
-3. Verify that `THIRD_PARTY_LICENSES.md` and `src/main/resources/licenses/` reflect dependency changes; a new bundled library needs a license compatible with MIT distribution.
+3. Verify that `THIRD_PARTY_NOTICES.md` and `src/main/resources/licenses/` reflect dependency changes; a new bundled library needs a license compatible with MIT distribution.
 4. Publish the jar from `dist/` together with its `.sha256` file (Modrinth, Hangar as applicable).
 5. Update README and wiki if user-facing behaviour changed.
 
 ## 5. Working with TurtleLib
 
-- By default, TurtleLib is resolved as `turtle-lib:turtle-lib-paper:<version>` from its tagged GitHub Release assets, so no checkout is needed (see `gradle/libs.versions.toml` for the pinned version and the `ivy` repository in `build.gradle` for how it's fetched; `exclusiveContent` makes that the only source for TurtleLib, and the Gradle wrapper checks its download against the official SHA-256). It is shaded into the jar, and its MIT license ships as `licenses/turtle-lib-MIT.txt`.
+- By default, TurtleLib is resolved as `turtle-lib:turtle-lib-paper:<version>` from its tagged GitHub Release assets, so no checkout is needed (see `gradle/libs.versions.toml` for the pinned version and the `ivy` repository in `build.gradle` for how it's fetched; `exclusiveContent` makes that the only source for TurtleLib, and the Gradle wrapper checks its download against the official SHA-256). It is shaded into the jar, and its MIT license ships as `licenses/turtle_lib_MIT.txt`.
 - If Gradle can't find TurtleLib, check that the pinned version actually has a matching tag and release asset (`turtle-lib-paper-<version>.jar`) on turtle-lib.
 - Editing TurtleLib alongside Timberella: clone it as a sibling (`git clone https://github.com/hrobasti/turtle-lib ../turtle-lib`) and build with `-PuseLocalTurtleLib=true`. This switches `settings.gradle`/`build.gradle` to a local project dependency that picks up source changes automatically, no publish step needed.
 - Shared helpers used today: `MessageService`, `UpdateChecker`, `ConfigWatcher`, `ConfigKeyMigrator`, `ConfigDefaultsInserter`, `LegacyDataUpgrade`, `FileChangeTracker`, `ServerMatcher`, `StartupBanner`; in tests also `LocaleFileChecker`, which `build.gradle` excludes from the plugin jar.
