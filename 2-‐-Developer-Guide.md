@@ -52,7 +52,7 @@ Release checklist:
 
 1. Update the changelog and `version.properties`.
 2. Archive older jars from `dist/` first (e.g. into `dist-archive/`), since the build wipes it; then run `./gradlew clean build` and make sure all tests pass.
-3. Verify that `THIRD_PARTY_NOTICES.md` and `src/main/resources/licenses/` reflect dependency changes; a new bundled library needs a license compatible with MIT distribution.
+3. Verify that `THIRD_PARTY_NOTICES.md` and `src/main/resources/licenses/` reflect dependency changes: every bundled library has a table row with its version and its license text file, and one section with the full text per license; the workspace check command verifies this. A new bundled library needs a permissive license (MIT, BSD, Apache-2.0 or similar).
 4. Publish the jar from `dist/` together with its `.sha256` file (Modrinth, Hangar as applicable).
 5. Update README and wiki if user-facing behaviour changed.
 
