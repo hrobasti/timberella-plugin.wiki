@@ -22,7 +22,7 @@ Library and Paper versions come from `gradle/libs.versions.toml`, which Gradle l
 ## 2. Tooling & Requirements
 
 - **Java 25** (Temurin or equivalent). Configure `JAVA_HOME` accordingly.
-- **Gradle Wrapper** (Gradle 9.8.2; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is on (`gradle.properties`), so a repeated build skips the configuration phase; build-script code that runs at execution time must not reach back into `project` or `layout`.
+- **Gradle Wrapper** (Gradle 9.9.1; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is on (`gradle.properties`), so a repeated build skips the configuration phase; build-script code that runs at execution time must not reach back into `project` or `layout`.
 - **Git** for version control.
 - **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 - IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
