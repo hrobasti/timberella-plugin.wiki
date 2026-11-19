@@ -26,7 +26,7 @@ Library and Paper versions come from `gradle/libs.versions.toml`, which Gradle l
 - **Git** for version control.
 - **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 - IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
-- Compiles against Paper API `26.3.build.49-alpha` (pinned in the version catalog); `paper-plugin.yml` declares `api-version: "26.3"`. On every Paper build update, check the Paper internals listed under Coding Guidelines (§6).
+- Compiles against Paper API `26.3.build.175-stable`, the oldest stable 26.3 build, pinned in the version catalog so the code uses no API that later builds added; tested on the newest stable build. Dependabot ignores newer 26.3 builds and release candidates (`.github/dependabot.yml`); raise its version range with every Paper minor bump. `paper-plugin.yml` declares `api-version: "26.3"`. On every Paper build update, check the Paper internals listed under Coding Guidelines (§6).
 
 ## 3. Building & Testing
 
