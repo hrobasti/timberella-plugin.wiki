@@ -8,7 +8,7 @@ plugins/timberella-plugin/
 ├─ settings.gradle           # Opt-in ../turtle-lib checkout (-PuseLocalTurtleLib=true)
 ├─ gradle/libs.versions.toml # Version catalog, a synced copy of the workspace root's catalog
 ├─ version.properties        # Plugin version
-├─ config/                   # Spotless (Eclipse JDT) formatter settings
+├─ config/                   # Spotless formatter settings, null-analysis rules
 ├─ .githooks/pre-commit      # Line-ending and format check of staged files
 ├─ src/main/java/...         # Plugin source (package net.kroet.timberella)
 ├─ src/main/resources/       # Config, locales, leaf mappings, bundled license texts, legacy/ upgrade baselines
@@ -22,7 +22,7 @@ Library and Paper versions come from `gradle/libs.versions.toml`, which Gradle l
 ## 2. Tooling & Requirements
 
 - **Java 25** (Temurin or equivalent). Configure `JAVA_HOME` accordingly.
-- **Gradle Wrapper** (Gradle 9.8.0; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is on (`gradle.properties`), so a repeated build skips the configuration phase; build-script code that runs at execution time must not reach back into `project` or `layout`.
+- **Gradle Wrapper** (Gradle 9.8.2; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is on (`gradle.properties`), so a repeated build skips the configuration phase; build-script code that runs at execution time must not reach back into `project` or `layout`.
 - **Git** for version control.
 - **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 - IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
@@ -31,9 +31,10 @@ Library and Paper versions come from `gradle/libs.versions.toml`, which Gradle l
 ## 3. Building & Testing
 
 ```bash
-./gradlew clean build        # compiles + formatting check + tests + shaded jar, sources jar and checksums
+./gradlew clean build        # compiles + formatting and null checks + tests + shaded jar, sources jar and checksums
 ./gradlew shadowJar          # only build the shaded Paper artifact (with its .sha256)
 ./gradlew test               # run unit tests (no running server needed)
+./gradlew nullCheck          # JSpecify null analysis of main and test code (also part of build)
 ./gradlew spotlessApply      # auto-format Java and resource files (build fails on unformatted code)
 ```
 
@@ -66,7 +67,8 @@ Release checklist:
 ## 6. Coding Guidelines
 
 - **Language features:** Java 25, prefer records/sealed classes only when they do not inflate bytecode for plugin targets.
-- **Nullability:** Use `Objects.requireNonNull` for constructor dependencies and explicit null checks for API inputs.
+- **Null safety:** every package is `@NullMarked` (JSpecify, `package-info.java`), so types are non-null unless marked `org.jspecify.annotations.Nullable`. Mark every field, parameter, return value or type argument that may be null with `@Nullable`, copy a nullable field into a local before checking it, and don't check values that can't be null. `./gradlew nullCheck` (part of `check` and `build`) runs the Eclipse compiler with the rules in `config/jdt_null_analysis.prefs` and fails on any warning; VS Code shows the same warnings when `java.settings.url` points to that file. `gradle/null_check.gradle` and the rules file are copies kept equal across the repos by `Sync-GradleWrapper.ps1`.
+- **Constructor dependencies:** check them with `Objects.requireNonNull`.
 - **Logging:** Route player-facing output and console status lines through `MessageService` (lang keys). Plain `getLogger()` is only for technical diagnostics such as exception logs.
 - **MiniMessage:** All user-visible strings live in `lang/*.yml`. Do not inline MiniMessage strings in code.
 - **Configurability:** Any new features must expose toggles/fallbacks in `config.yml` with sane defaults.
